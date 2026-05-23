@@ -1,0 +1,1636 @@
+import React, { useState, useEffect } from 'react';
+import { Menu, X, ChevronDown, MapPin, Phone, Mail, Clock, BookOpen, Monitor, Shield, ArrowRight, Download, Search, Users, Calendar, Award, BookText, ChevronRight, CheckCircle, Loader2, AlertCircle, Briefcase, LogOut, Camera, BarChart, Image as ImageIcon, Sparkles, GraduationCap, FileSpreadsheet, Settings } from 'lucide-react';
+
+const App = () => {
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState('home'); // home, profil, akademik, pustaka, daftar, ekasus, epkl, epresensi, estatistik, egaleri
+  const [userAuth, setUserAuth] = useState(null); // State untuk menyimpan sesi login
+  const [mapelConfig, setMapelConfig] = useState({}); // State untuk menyimpan konfigurasi mata pelajaran yang diedit Admin
+
+  const pustakaList = [
+    { id: 1, judul: 'Akuntansi Keuangan untuk SMK Kelas X, XI, XII', penulis: 'Tim Kemdikbudristek', kategori: 'Pelajaran', cover: 'bg-blue-600' },
+    { id: 2, judul: 'Komputer Akuntansi "MYOB" untuk SMK Kelas XI & XII', penulis: 'Budi Santoso, M.Ak', kategori: 'Teknologi', cover: 'bg-indigo-600' },
+    { id: 3, judul: 'Administrasi Pajak untuk SMK Kelas XI & XII', penulis: 'Siti Aminah, SE., BKP', kategori: 'Pelajaran', cover: 'bg-red-600' },
+    { id: 4, judul: 'Siklus Akuntansi Perusahaan Jasa & Dagang', penulis: 'Drs. Herman, MM', kategori: 'Pelajaran', cover: 'bg-green-600' },
+    { id: 5, judul: 'Misteri Jurnal Penyesuaian (Fiksi Remaja)', penulis: 'Tyas Widjati', kategori: 'Fiksi', cover: 'bg-pink-600' },
+    { id: 6, judul: 'Kisah Sukses Auditor Muda (Non-Fiksi)', penulis: 'Muhammad Fauzi, CPA', kategori: 'Non-Fiksi', cover: 'bg-yellow-600' },
+    { id: 7, judul: 'Praktikum Akuntansi Lembaga / Instansi Pemerintah', penulis: 'Dwi Harti', kategori: 'Pelajaran', cover: 'bg-teal-600' },
+    { id: 8, judul: 'Etika Profesi Akuntansi dan Bisnis', penulis: 'Rina Wati, M.Ak', kategori: 'Non-Fiksi', cover: 'bg-orange-600' },
+  ];
+
+  // --- DATABASE KELAS ---
+  const daftarKelas = [
+    'X AK 1', 'X AK 2', 'X AK 3',
+    'XI AK 1', 'XI AK 2', 'XI AK 3',
+    'XII AK 1', 'XII AK 2', 'XII AK 3'
+  ];
+
+  // --- DATABASE BARU: AKADEMIK (LEGER NILAI) ---
+  const dataLeger = [
+    { id: 1, nisn: '0081234501', nama: 'Agus Subandono', jk: 'L', kelas: 'X AK 1', semester: 'Semester 1', pai: 85, pkn: 80, bind: 82, mtk: 88, bing: 78, kejuruan: 85 },
+    { id: 2, nisn: '0081234502', nama: 'Bagus Saputra', jk: 'L', kelas: 'X AK 1', semester: 'Semester 1', pai: 90, pkn: 85, bind: 88, mtk: 95, bing: 82, kejuruan: 90 },
+    { id: 3, nisn: '0081234503', nama: 'Ayu Lestari', jk: 'P', kelas: 'X AK 1', semester: 'Semester 1', pai: 88, pkn: 82, bind: 85, mtk: 80, bing: 85, kejuruan: 88 },
+    { id: 4, nisn: '0081234504', nama: 'Budi Santoso', jk: 'L', kelas: 'X AK 1', semester: 'Semester 1', pai: 80, pkn: 78, bind: 80, mtk: 75, bing: 78, kejuruan: 82 },
+    // Data Semester 2 untuk X AK 1
+    { id: 5, nisn: '0081234501', nama: 'Agus Subandono', jk: 'L', kelas: 'X AK 1', semester: 'Semester 2', pai: 88, pkn: 85, bind: 85, mtk: 90, bing: 80, kejuruan: 88 },
+    { id: 6, nisn: '0081234502', nama: 'Bagus Saputra', jk: 'L', kelas: 'X AK 1', semester: 'Semester 2', pai: 92, pkn: 88, bind: 90, mtk: 96, bing: 85, kejuruan: 92 },
+    // Data Kelas Lain
+    { id: 7, nisn: '0071234501', nama: 'Cika Lestari', jk: 'P', kelas: 'XI AK 1', semester: 'Semester 1', pai: 92, pkn: 88, bind: 90, mtk: 85, bing: 88, kejuruan: 92 },
+    { id: 8, nisn: '0071234502', nama: 'Dimas Anggara', jk: 'L', kelas: 'XI AK 1', semester: 'Semester 1', pai: 85, pkn: 82, bind: 80, mtk: 88, bing: 85, kejuruan: 90 },
+    { id: 9, nisn: '0061234501', nama: 'Dina Amelia', jk: 'P', kelas: 'XII AK 1', semester: 'Semester 1', pai: 85, pkn: 85, bind: 88, mtk: 82, bing: 80, kejuruan: 95 },
+  ];
+
+  // --- DUMMY DATA UNTUK E-KASUS DAN E-PKL ---
+  const dataKasus = [
+    { id: 1, nama: 'Budi Santoso', kelas: 'X AK 1', tanggal: '12 Mei 2026', pelanggaran: 'Berkelahi di lapangan belakang', poin: 20, status: 'Diproses Wali Kelas' },
+    { id: 2, nama: 'Andi Pratama', kelas: 'XI AK 2', tanggal: '05 Mei 2026', pelanggaran: 'Membawa HP ke sekolah', poin: 10, status: 'Selesai (Barang Disita)' },
+    { id: 3, nama: 'Dewi Lestari', kelas: 'XII AK 1', tanggal: '28 Apr 2026', pelanggaran: 'Terlambat lebih dari 3 kali', poin: 15, status: 'Panggilan Orang Tua' },
+  ];
+
+  const dataPKL = [
+    { id: 1, nama: 'Siti Aminah', kelas: 'XI AK 1', statusBelajar: 'PKL', tempat: 'Perpustakaan Daerah NTB', pembimbing: 'Ibu Ratna, S.Pd' },
+    { id: 2, nama: 'Dimas Anggara', kelas: 'XI AK 1', statusBelajar: 'Belajar di Sekolah', tempat: '-', pembimbing: '-' },
+    { id: 3, nama: 'Rizky Fadilah', kelas: 'XII AK 2', statusBelajar: 'PKL', tempat: 'Puskesmas Gunung Sari', pembimbing: 'Bpk. Herman, M.Pd' },
+    { id: 4, nama: 'Ayu Lestari', kelas: 'XII AK 2', statusBelajar: 'Belajar di Sekolah', tempat: '-', pembimbing: '-' },
+    { id: 5, nama: 'Bagus Saputra', kelas: 'X AK 1', statusBelajar: 'Belajar di Sekolah', tempat: '-', pembimbing: '-' },
+  ];
+
+  // --- DATABASE LOGIN & ABSENSI (STATE) ---
+  const usersDB = [
+    { username: 'admin', password: '123', role: 'admin', nama: 'Admin Sekolah' },
+    { username: 'ratna', password: '123', role: 'pembimbing', nama: 'Ibu Ratna, S.Pd' },
+    { username: 'herman', password: '123', role: 'pembimbing', nama: 'Bpk. Herman, M.Pd' },
+    { username: 'siti', password: '123', role: 'siswa', nama: 'Siti Aminah', kelas: 'XI AK 1', tempat: 'Perpustakaan Daerah NTB', pembimbing: 'Ibu Ratna, S.Pd' },
+    { username: 'rizky', password: '123', role: 'siswa', nama: 'Rizky Fadilah', kelas: 'XII AK 2', tempat: 'Puskesmas Gunung Sari', pembimbing: 'Bpk. Herman, M.Pd' },
+  ];
+
+  const [dataAbsensi, setDataAbsensi] = useState([
+    { id: 1, nama: 'Siti Aminah', kelas: 'XI AK 1', tanggal: '23 Mei 2026', waktu: '07:15', status: 'Hadir', kegiatan: 'Menyusun katalog buku', pembimbing: 'Ibu Ratna, S.Pd' },
+    { id: 2, nama: 'Rizky Fadilah', kelas: 'XII AK 2', tanggal: '23 Mei 2026', waktu: '07:30', status: 'Hadir', kegiatan: 'Membantu administrasi pasien', pembimbing: 'Bpk. Herman, M.Pd' }
+  ]);
+
+  // --- STATE DATABASE BARU: KEHADIRAN SEKOLAH (UNTUK STATISTIK) ---
+  const [dataKehadiranSekolah, setDataKehadiranSekolah] = useState([
+    { id: 1, nama: 'Agus Subandono', kelas: 'X AK 1', bulan: 'Mei 2026', sakit: 1, izin: 1, alpa: 2 }, // Total 4 (Akan Muncul)
+    { id: 2, nama: 'Bagus Saputra', kelas: 'X AK 1', bulan: 'Mei 2026', sakit: 0, izin: 1, alpa: 0 }, // Total 1 (Tidak Muncul)
+    { id: 3, nama: 'Cika Lestari', kelas: 'XI AK 2', bulan: 'Mei 2026', sakit: 2, izin: 0, alpa: 3 }, // Total 5 (Akan Muncul)
+    { id: 4, nama: 'Dina Amelia', kelas: 'XII AK 3', bulan: 'Mei 2026', sakit: 0, izin: 0, alpa: 0 }, // Total 0 (Tidak Muncul)
+  ]);
+
+  // --- STATE DATABASE BARU: E-GALERI ---
+  const [dataGaleri, setDataGaleri] = useState([
+    { id: 1, url: 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=800&q=80', caption: 'Kegiatan Belajar Mengajar', kategori: 'Sekolah' },
+    { id: 2, url: 'https://images.unsplash.com/photo-1427504494785-3a9ca7044f45?auto=format&fit=crop&w=800&q=80', caption: 'Siswa PKL di Perpustakaan', kategori: 'PKL' },
+    { id: 3, url: 'https://images.unsplash.com/photo-1577896851231-70ef18881754?auto=format&fit=crop&w=800&q=80', caption: 'Fasilitas Ramah Anak', kategori: 'Sekolah' },
+    { id: 4, url: 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=800&q=80', caption: 'Kegiatan Literasi Bersama', kategori: 'Sekolah' },
+    { id: 5, url: 'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=800&q=80', caption: 'Praktik Kerja di Puskesmas', kategori: 'PKL' },
+    { id: 6, url: 'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=800&q=80', caption: 'Kegiatan Pramuka', kategori: 'Sekolah' },
+  ]);
+
+  const LayananSekolah = [
+    { title: 'e-Kasus', id: 'ekasus', icon: <AlertCircle className="w-6 h-6 text-red-600" /> },
+    { title: 'e-Galeri', id: 'egaleri', icon: <ImageIcon className="w-6 h-6 text-blue-600" /> },
+    { title: 'e-PKL', id: 'epkl', icon: <Briefcase className="w-6 h-6 text-green-600" /> },
+    { title: 'e-Statistik', id: 'estatistik', icon: <BarChart className="w-6 h-6 text-purple-600" /> },
+    { title: 'e-presensi', id: 'epresensi', icon: <Calendar className="w-6 h-6 text-orange-600" /> },
+  ];
+
+  // --- COMPONENTS ---
+
+  const TopBar = () => (
+    <div className="bg-blue-900 text-white text-xs sm:text-sm py-2 px-4 sm:px-6 lg:px-8 hidden md:flex justify-between items-center">
+      <div className="flex items-center space-x-4">
+        <span className="flex items-center"><Phone className="w-4 h-4 mr-2" /> +62 877-0154-7441</span>
+        <span className="flex items-center"><Mail className="w-4 h-4 mr-2" /> sdnduakekeri@gmail.com</span>
+      </div>
+      <div className="flex items-center space-x-4">
+        <span className="bg-yellow-500 text-blue-900 px-3 py-1 rounded-full font-bold animate-pulse">
+          Penerimaan Murid Baru 2026/2027
+        </span>
+      </div>
+    </div>
+  );
+
+  const Navbar = () => (
+    <nav className="bg-white shadow-md sticky top-0 z-50">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex justify-between h-20">
+          {/* Logo */}
+          <div className="flex items-center cursor-pointer" onClick={() => setActiveTab('home')}>
+            <div className="flex-shrink-0 flex items-center gap-3">
+              <img 
+                src="https://i.ibb.co.com/jvNtk4b4/ak.jpg" 
+                alt="Logo AKL" 
+                className="h-12 sm:h-14 w-auto object-contain" 
+              />
+              <div className="flex flex-col">
+                <span className="font-extrabold text-xl sm:text-2xl text-blue-800 leading-tight">AKL SMKN 1 CIKUT</span>
+                <span className="text-xs sm:text-sm text-gray-500 font-medium tracking-wide">KAB.BEKASI</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Desktop Menu */}
+          <div className="hidden md:flex items-center space-x-1 lg:space-x-4">
+            <button onClick={() => setActiveTab('home')} className={`px-3 py-2 rounded-md text-sm font-semibold transition-colors ${activeTab === 'home' ? 'text-blue-700 bg-blue-50' : 'text-gray-700 hover:text-blue-600 hover:bg-gray-50'}`}>Home</button>
+            
+            {/* Dropdown Profil */}
+            <div className="relative group">
+              <button onClick={() => setActiveTab('profil')} className={`flex items-center px-3 py-2 rounded-md text-sm font-semibold transition-colors ${activeTab === 'profil' ? 'text-blue-700 bg-blue-50' : 'text-gray-700 hover:text-blue-600 hover:bg-gray-50'}`}>
+                Profil <ChevronDown className="ml-1 w-4 h-4" />
+              </button>
+              <div className="absolute left-0 mt-0 w-48 bg-white border border-gray-100 rounded-md shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
+                <div className="py-1">
+                  <a href="#" className="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700">Identitas & Sejarah</a>
+                  <a href="#" className="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700">Visi Misi</a>
+                  <a href="#" className="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700">Struktur Organisasi</a>
+                </div>
+              </div>
+            </div>
+
+            <button onClick={() => setActiveTab('akademik')} className={`px-3 py-2 rounded-md text-sm font-semibold transition-colors flex items-center gap-1 ${activeTab === 'akademik' ? 'text-blue-700 bg-blue-50' : 'text-gray-700 hover:text-blue-600 hover:bg-gray-50'}`}>
+              Akademik
+            </button>
+            
+            <button className="text-gray-700 hover:text-blue-600 hover:bg-gray-50 px-3 py-2 rounded-md text-sm font-semibold transition-colors">Bidang</button>
+            
+            <button onClick={() => setActiveTab('pustaka')} className={`px-3 py-2 rounded-md text-sm font-semibold transition-colors flex items-center gap-1 ${activeTab === 'pustaka' ? 'text-blue-700 bg-blue-50' : 'text-gray-700 hover:text-blue-600 hover:bg-gray-50'}`}>
+              <BookOpen className="w-4 h-4" /> Pustaka Digital
+            </button>
+            <button onClick={() => setActiveTab('epresensi')} className={`px-5 py-2 rounded-full text-sm font-bold shadow-md transition-all transform hover:scale-105 ${activeTab === 'epresensi' ? 'bg-orange-500 text-white' : 'bg-orange-500 text-white hover:bg-orange-600'}`}>Absen</button>
+          </div>
+
+          {/* Mobile menu button */}
+          <div className="md:hidden flex items-center">
+            <button onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} className="text-gray-700 hover:text-blue-700 focus:outline-none">
+              {isMobileMenuOpen ? <X className="h-7 w-7" /> : <Menu className="h-7 w-7" />}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile Menu Panel */}
+      {isMobileMenuOpen && (
+        <div className="md:hidden bg-white border-t border-gray-100 shadow-inner absolute w-full z-50">
+          <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+            <button onClick={() => {setActiveTab('home'); setIsMobileMenuOpen(false);}} className="block w-full text-left px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-blue-700 hover:bg-blue-50">Home</button>
+            <button onClick={() => {setActiveTab('profil'); setIsMobileMenuOpen(false);}} className="block w-full text-left px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-blue-700 hover:bg-blue-50">Profil</button>
+            <button onClick={() => {setActiveTab('akademik'); setIsMobileMenuOpen(false);}} className="block w-full text-left px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-blue-700 hover:bg-blue-50">Akademik</button>
+            <button onClick={() => {setActiveTab('pustaka'); setIsMobileMenuOpen(false);}} className="block w-full text-left px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-blue-700 hover:bg-blue-50">Pustaka Digital</button>
+            <button onClick={() => {setActiveTab('epresensi'); setIsMobileMenuOpen(false);}} className="block w-full text-left px-3 py-2 rounded-md text-base font-medium text-orange-600 bg-orange-50 hover:bg-orange-100">Absen Sekarang</button>
+          </div>
+        </div>
+      )}
+    </nav>
+  );
+
+  const Footer = () => (
+    <footer className="bg-blue-900 text-white pt-16 pb-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
+          {/* Col 1 */}
+          <div className="col-span-1 md:col-span-1">
+            <div className="flex items-center gap-3 mb-6">
+              <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center text-blue-900 font-bold text-xl">
+                <BookOpen className="w-5 h-5" />
+              </div>
+              <span className="font-bold text-xl tracking-wider">AKL SMKN 1 CIKUT</span>
+            </div>
+            <p className="text-blue-200 text-sm leading-relaxed mb-6">
+              Terwujudnya peserta didik yang Beriman Bertaqwa, Cerdas, Kreatif, dan Berprestasi).
+            </p>
+          </div>
+
+          {/* Col 2 */}
+          <div>
+            <h3 className="text-lg font-bold mb-6 border-b border-blue-700 pb-2 inline-block">Kontak Kami</h3>
+            <ul className="space-y-4 text-sm text-blue-200">
+              <li className="flex items-start">
+                <MapPin className="w-5 h-5 mr-3 mt-0.5 text-yellow-400 flex-shrink-0" />
+                <span>Perum Grand Cikarang City Blok. E18 RT. 015/010. Desa/Kelurahan, : KARANGRAHARJA,<br/>Kab. Bekasi, JABAR</span>
+              </li>
+              <li className="flex items-center">
+                <Phone className="w-5 h-5 mr-3 text-yellow-400 flex-shrink-0" />
+                <span>+62 81286973386</span>
+              </li>
+              <li className="flex items-center">
+                <Mail className="w-5 h-5 mr-3 text-yellow-400 flex-shrink-0" />
+                <span>sacitra001@gmail.com</span>
+              </li>
+            </ul>
+          </div>
+
+          {/* Col 3: Dipulihkan agar grid layout tidak patah */}
+          <div>
+            <h3 className="text-lg font-bold mb-6 border-b border-blue-700 pb-2 inline-block">Tautan Cepat</h3>
+            <ul className="space-y-2 text-sm text-blue-200">
+              <li><a href="#" className="hover:text-yellow-400 transition-colors flex items-center"><ChevronRight className="w-4 h-4 mr-1"/> Modul Ajar</a></li>
+              <li><a href="#" className="hover:text-yellow-400 transition-colors flex items-center"><ChevronRight className="w-4 h-4 mr-1"/> Instagram</a></li>
+              <li><a href="#" className="hover:text-yellow-400 transition-colors flex items-center"><ChevronRight className="w-4 h-4 mr-1"/> Pustaka Digital</a></li>
+            </ul>
+          </div>
+        </div> {/* <-- INI ADALAH DIV PENUTUP GRID YANG SEBELUMNYA HILANG DAN BIKIN ERROR */}
+
+        <div className="border-t border-blue-800 pt-8 flex flex-col md:flex-row justify-between items-center text-sm text-blue-300">
+          <p>Copyright &copy; 2026 - Marudut. All Right Reserved.</p>
+          <div className="flex space-x-4 mt-4 md:mt-0">
+            <span>NPSN: 20247250</span>
+            <span>|</span>
+            <span>Status: Negeri</span>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+
+  // --- VIEWS ---
+
+  const HomeView = () => (
+    <div className="animate-fadeIn">
+      {/* Hero Section */}
+      <section className="relative bg-blue-800 text-white overflow-hidden">
+        <div className="absolute inset-0 opacity-20">
+            {/* Placeholder Pattern Background */}
+            <div className="w-full h-full bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-white to-transparent opacity-30 mix-blend-overlay"></div>
+        </div>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-32 relative z-10 flex flex-col lg:flex-row items-center">
+          <div className="w-full lg:w-1/2 pr-0 lg:pr-12 text-center lg:text-left">
+            <div className="inline-block bg-blue-700 text-yellow-300 px-4 py-1.5 rounded-full text-sm font-bold mb-6 shadow-sm border border-blue-600">
+              Selamat Datang di Portal AKL Sacitra
+            </div>
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-tight mb-6">
+              Membangun Generasi <span className="text-yellow-400">CERDAS KREATIF BERPRESTASI</span>
+            </h1>
+            <p className="text-lg sm:text-xl text-blue-100 mb-8 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+              Beriman Bertaqwa, Cerdas, Kreatif, dan Berprestasi. Kami berkomitmen memberikan pendidikan Profesi terbaik untuk anak bangsa.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+              {/* Tombol Daftar Sekarang diganti menjadi Absen Sekarang */}
+              <button onClick={() => setActiveTab('epresensi')} className="bg-orange-500 text-white px-8 py-3 rounded-full font-bold text-lg hover:bg-orange-600 transition-colors shadow-lg flex items-center justify-center">
+                Absen Sekarang <ArrowRight className="ml-2 w-5 h-5" />
+              </button>
+              <button onClick={() => setActiveTab('profil')} className="bg-white/10 backdrop-blur-sm border border-white/30 text-white px-8 py-3 rounded-full font-bold text-lg hover:bg-white/20 transition-colors flex items-center justify-center">
+                Profil Jurusan
+              </button>
+            </div>
+          </div>
+          
+          <div className="w-full lg:w-1/2 mt-16 lg:mt-0 relative hidden md:block">
+            {/* Hero Image Mockup */}
+            <div className="relative rounded-2xl overflow-hidden shadow-2xl border-4 border-white/20 transform rotate-2 hover:rotate-0 transition-transform duration-500">
+              <div className="aspect-video bg-blue-600 flex items-center justify-center">
+                <img src="https://images.unsplash.com/photo-1577896851231-70ef18881754?auto=format&fit=crop&w=800&q=80" alt="Sekolah" className="w-full h-full object-cover opacity-80" />
+              </div>
+              <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-blue-900/90 to-transparent p-6 text-left">
+                 <h3 className="text-xl font-bold text-white">Sekolah Ramah Anak</h3>
+              </div>
+            </div>
+            {/* Floating Badges */}
+            <div className="absolute -bottom-6 -left-6 bg-white p-4 rounded-xl shadow-xl flex items-center gap-3 animate-bounce">
+                <Award className="w-10 h-10 text-yellow-500" />
+                <div>
+                    <div className="text-2xl font-bold text-gray-800">Akreditasi</div>
+                    <div className="text-sm text-gray-500">Unggul & Berprestasi</div>
+                </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* MOTTO */}
+      <section className="py-20 bg-gray-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <h2 className="text-3xl font-bold text-gray-900 mb-4">MOTTO</h2>
+            <p className="text-gray-600 max-w-2xl mx-auto">PIONEER OF INTEGRITY.</p>
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div className="bg-white rounded-2xl p-8 shadow-lg hover:shadow-xl transition-shadow border border-gray-100 group">
+              <div className="w-16 h-16 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                <Monitor className="w-8 h-8" />
+              </div>
+              <h3 className="text-xl font-bold text-gray-900 mb-3">Menuju Sekolah Digital</h3>
+              <p className="text-gray-600 leading-relaxed">Memanfaatkan teknologi terkini dalam menciptakan lingkungan belajar yang interaktif, inovatif, dan terhubung secara global.</p>
+            </div>
+
+            <div className="bg-white rounded-2xl p-8 shadow-lg hover:shadow-xl transition-shadow border border-gray-100 group">
+              <div className="w-16 h-16 bg-green-100 text-green-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                <BookOpen className="w-8 h-8" />
+              </div>
+              <h3 className="text-xl font-bold text-gray-900 mb-3">Gemar Literasi</h3>
+              <p className="text-gray-600 leading-relaxed">Meningkatkan Skil, minat baca, dan daya kritis siswa melalui kegiatan yang terencana serta kreatif dan edukatif.</p>
+            </div>
+
+            <div className="bg-white rounded-2xl p-8 shadow-lg hover:shadow-xl transition-shadow border border-gray-100 group">
+              <div className="w-16 h-16 bg-yellow-100 text-yellow-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+                <Shield className="w-8 h-8" />
+              </div>
+              <h3 className="text-xl font-bold text-gray-900 mb-3">Sekolah Ramah Anak</h3>
+              <p className="text-gray-600 leading-relaxed">Menciptakan lingkungan Sekolah yang aman, inklusif, dan anti perundungan (bullying) serta mendorong potensi akademis maupun sosial-emosional.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Layanan Digital Terpusat (Agenda Dihapus) */}
+      <section className="py-20 bg-white">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="bg-blue-50 rounded-3xl p-6 lg:p-10 border border-blue-100 shadow-sm">
+            <div className="text-center mb-10">
+               <h2 className="text-3xl font-extrabold text-blue-900">Layanan Digital</h2>
+               <p className="text-blue-700 mt-2 text-lg">Akses cepat ke berbagai sistem informasi dan layanan sekolah.</p>
+            </div>
+            
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4 lg:gap-6">
+              {LayananSekolah.map((layanan, idx) => (
+                <button key={idx} onClick={() => layanan.id && setActiveTab(layanan.id)} className="bg-white p-6 rounded-2xl shadow-sm border border-blue-100 hover:shadow-lg hover:-translate-y-2 transition-all duration-300 flex flex-col items-center justify-center text-center gap-3 group">
+                  <div className="bg-blue-50 p-4 rounded-full group-hover:bg-blue-100 group-hover:scale-110 transition-all duration-300">
+                    {layanan.icon}
+                  </div>
+                  <span className="font-bold text-gray-800 text-sm">{layanan.title}</span>
+                </button>
+              ))}
+            </div>
+
+            <div className="mt-10 bg-gradient-to-r from-blue-900 to-blue-800 text-white p-8 rounded-2xl relative overflow-hidden flex flex-col md:flex-row items-center justify-between shadow-xl">
+               <div className="relative z-10 w-full md:w-2/3 text-center md:text-left mb-6 md:mb-0">
+                  <h4 className="font-extrabold text-2xl mb-2">Pustaka Digital</h4>
+                  <p className="text-blue-100 text-sm md:text-base leading-relaxed">Akses koleksi buku Akuntansi SMK, referensi teknologi, hingga karya fiksi dan non-fiksi pilihan langsung dari perangkat Anda.</p>
+               </div>
+               <div className="relative z-10 w-full md:w-auto">
+                  <button onClick={() => setActiveTab('pustaka')} className="bg-yellow-400 text-blue-900 px-8 py-3.5 rounded-xl font-black hover:bg-yellow-300 w-full flex justify-center items-center shadow-lg transform hover:scale-105 transition-all">
+                      Buka Pustaka <BookOpen className="w-5 h-5 ml-2" />
+                  </button>
+               </div>
+               <BookOpen className="absolute -bottom-12 -right-6 w-56 h-56 text-blue-700 opacity-30 transform rotate-12" />
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+
+  // --- KOMPONEN BARU: AKADEMIK (LEGER) ---
+  const AkademikView = () => {
+    const [filterKelas, setFilterKelas] = useState('X AK 1');
+    const [filterSemester, setFilterSemester] = useState('Semester 1');
+    const [searchQuery, setSearchQuery] = useState('');
+    const [isEditingMapel, setIsEditingMapel] = useState(false);
+
+    // Konfigurasi dinamis untuk Header Mata Pelajaran
+    const defaultMapel = ['PAI', 'PKn', 'B.Ind', 'MTK', 'B.Ing', 'Kejuruan'];
+    const activeKey = `${filterKelas}-${filterSemester}`;
+    const currentMapel = mapelConfig[activeKey] || defaultMapel;
+    const [tempMapel, setTempMapel] = useState([...currentMapel]);
+
+    // Buka Modal Edit Mapel
+    const handleOpenEditMapel = () => {
+        setTempMapel([...currentMapel]);
+        setIsEditingMapel(true);
+    };
+
+    // Proses Data: Filter Kelas & Semester
+    let filteredData = dataLeger.filter(item => item.kelas === filterKelas && item.semester === filterSemester);
+    
+    // Pencarian Nama
+    if (searchQuery) {
+       filteredData = filteredData.filter(item => item.nama.toLowerCase().includes(searchQuery.toLowerCase()));
+    }
+
+    // Kalkulasi Total, Rata-rata, dan Peringkat
+    const dataWithTotals = filteredData.map(item => {
+       const total = item.pai + item.pkn + item.bind + item.mtk + item.bing + item.kejuruan;
+       const rataRata = (total / 6).toFixed(1);
+       return { ...item, total, rataRata: parseFloat(rataRata) };
+    });
+
+    // Urutkan berdasarkan total nilai tertinggi untuk menentukan peringkat
+    const sortedData = [...dataWithTotals].sort((a, b) => b.total - a.total);
+
+    // Tetapkan peringkat ke masing-masing objek (mengatasi nilai seri)
+    let currentRank = 1;
+    for (let i = 0; i < sortedData.length; i++) {
+        if (i > 0 && sortedData[i].total < sortedData[i - 1].total) {
+            currentRank = i + 1;
+        }
+        sortedData[i].peringkat = currentRank;
+    }
+
+    // Jika sedang mencari, kita bisa mengembalikan urutannya ke abjad agar pencarian natural
+    // Tapi umumnya Leger lebih nyaman dilihat berdasarkan Ranking atau Abjad. Kita urut berdasar Ranking defaultnya.
+
+    return (
+      <div className="bg-gray-50 min-h-screen py-12 animate-fadeIn">
+        <div className="max-w-[95%] mx-auto px-4 sm:px-6 lg:px-8">
+          
+          <div className="bg-white rounded-3xl p-8 shadow-sm border border-gray-100 mb-8 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 border-l-4 border-l-blue-600">
+            <div>
+              <h1 className="text-3xl font-extrabold text-gray-900 flex items-center gap-3">
+                <GraduationCap className="text-blue-600 w-9 h-9" /> Sistem Akademik (e-Leger)
+              </h1>
+              <p className="text-gray-600 mt-2 text-lg">Rekapitulasi Nilai Siswa per Kelas dan Semester.</p>
+            </div>
+            
+            <div className="flex flex-col sm:flex-row gap-4 w-full lg:w-auto">
+              <select 
+                value={filterKelas}
+                onChange={(e) => setFilterKelas(e.target.value)}
+                className="px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all bg-white font-medium text-gray-700"
+              >
+                {daftarKelas.map(k => <option key={k} value={k}>Kelas {k}</option>)}
+              </select>
+
+              <select 
+                value={filterSemester}
+                onChange={(e) => setFilterSemester(e.target.value)}
+                className="px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all bg-white font-medium text-gray-700"
+              >
+                <option value="Semester 1">Semester 1 (Ganjil)</option>
+                <option value="Semester 2">Semester 2 (Genap)</option>
+              </select>
+
+              {userAuth?.role === 'admin' && (
+                <>
+                  <button onClick={handleOpenEditMapel} className="bg-yellow-500 hover:bg-yellow-600 text-white px-5 py-3 rounded-xl font-bold shadow-sm transition-colors flex items-center whitespace-nowrap">
+                     <Settings className="w-5 h-5 mr-2" /> Set Mapel
+                  </button>
+                  <button className="bg-green-600 hover:bg-green-700 text-white px-5 py-3 rounded-xl font-bold shadow-sm transition-colors flex items-center whitespace-nowrap">
+                     <FileSpreadsheet className="w-5 h-5 mr-2" /> Upload Excel
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+            <div className="bg-gray-50 px-6 py-4 border-b border-gray-200 flex flex-col sm:flex-row justify-between items-center gap-4">
+               <h3 className="font-bold text-gray-800 text-lg">
+                 Leger Nilai <span className="text-blue-600">{filterKelas}</span> - {filterSemester}
+               </h3>
+               <div className="relative w-full sm:w-64">
+                  <input 
+                    type="text" 
+                    placeholder="Cari siswa..." 
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="w-full pl-10 pr-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 outline-none transition-all text-sm" 
+                  />
+                  <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-3" />
+               </div>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="bg-blue-900 text-white text-xs uppercase tracking-wider">
+                    <th className="py-4 px-4 font-bold text-center border-r border-blue-800" rowSpan="2">No</th>
+                    <th className="py-4 px-4 font-bold border-r border-blue-800 whitespace-nowrap" rowSpan="2">NISN</th>
+                    <th className="py-4 px-6 font-bold border-r border-blue-800" rowSpan="2">Nama Siswa</th>
+                    <th className="py-4 px-2 font-bold text-center border-r border-blue-800" rowSpan="2">L/P</th>
+                    <th className="py-2 px-4 font-bold text-center border-b border-blue-800" colSpan="6">Nilai Mata Pelajaran</th>
+                    <th className="py-4 px-4 font-bold text-center border-l border-blue-800" rowSpan="2">Jumlah</th>
+                    <th className="py-4 px-4 font-bold text-center border-l border-blue-800" rowSpan="2">Rata-Rata</th>
+                    <th className="py-4 px-4 font-bold text-center bg-blue-800 border-l border-blue-700" rowSpan="2">Rank</th>
+                  </tr>
+                  <tr className="bg-blue-800 text-white text-xs">
+                    {currentMapel.map((mapel, index) => (
+                      <th key={index} className="py-2 px-3 font-bold text-center border-r border-blue-700" title={`Mata Pelajaran ${index + 1}`}>
+                        {mapel}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="text-gray-700 divide-y divide-gray-200 text-sm">
+                  {sortedData.map((item, idx) => (
+                    <tr key={item.id} className="hover:bg-blue-50/50 transition-colors">
+                      <td className="py-3 px-4 text-center font-medium text-gray-500">{idx + 1}</td>
+                      <td className="py-3 px-4 font-mono text-gray-500">{item.nisn}</td>
+                      <td className="py-3 px-6 font-bold text-gray-900">{item.nama}</td>
+                      <td className="py-3 px-2 text-center">{item.jk}</td>
+                      <td className="py-3 px-3 text-center">{item.pai}</td>
+                      <td className="py-3 px-3 text-center">{item.pkn}</td>
+                      <td className="py-3 px-3 text-center">{item.bind}</td>
+                      <td className="py-3 px-3 text-center">{item.mtk}</td>
+                      <td className="py-3 px-3 text-center">{item.bing}</td>
+                      <td className="py-3 px-3 text-center font-semibold text-blue-700">{item.kejuruan}</td>
+                      <td className="py-3 px-4 text-center font-bold bg-gray-50/50">{item.total}</td>
+                      <td className="py-3 px-4 text-center font-bold text-blue-600 bg-blue-50/30">{item.rataRata}</td>
+                      <td className="py-3 px-4 text-center">
+                        <div className={`inline-flex items-center justify-center w-8 h-8 rounded-full font-black ${
+                           item.peringkat === 1 ? 'bg-yellow-100 text-yellow-600 border border-yellow-300' :
+                           item.peringkat === 2 ? 'bg-gray-200 text-gray-600 border border-gray-300' :
+                           item.peringkat === 3 ? 'bg-orange-100 text-orange-700 border border-orange-300' :
+                           'bg-white text-gray-700 border border-gray-200'
+                        }`}>
+                          {item.peringkat}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                  {sortedData.length === 0 && (
+                    <tr>
+                      <td colSpan="13" className="py-12 text-center text-gray-500">
+                        <FileSpreadsheet className="w-12 h-12 text-gray-300 mx-auto mb-3" />
+                        <p className="font-medium">Data leger belum tersedia atau tidak ditemukan untuk {filterKelas} ({filterSemester}).</p>
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* MODAL EDIT MATA PELAJARAN (KHUSUS ADMIN) */}
+          {isEditingMapel && (
+            <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4 animate-fadeIn">
+                <div className="bg-white p-8 rounded-3xl w-full max-w-md shadow-2xl">
+                    <div className="flex items-center gap-3 mb-2">
+                        <Settings className="text-blue-600 w-6 h-6" />
+                        <h3 className="font-bold text-xl text-gray-900">Edit Nama Mata Pelajaran</h3>
+                    </div>
+                    <p className="text-sm text-gray-500 mb-6 border-b border-gray-100 pb-4">
+                        Sesuaikan mata pelajaran untuk <strong className="text-blue-700">{filterKelas} - {filterSemester}</strong>.
+                    </p>
+                    
+                    <div className="space-y-4">
+                        {tempMapel.map((m, i) => (
+                            <div key={i}>
+                                <label className="block text-xs font-bold text-gray-600 mb-1 uppercase tracking-wider">Mapel Kolom {i + 1}</label>
+                                <input 
+                                    type="text" 
+                                    value={m} 
+                                    onChange={(e) => {
+                                        const newTemp = [...tempMapel];
+                                        newTemp[i] = e.target.value;
+                                        setTempMapel(newTemp);
+                                    }} 
+                                    className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-blue-500 outline-none text-sm transition-all"
+                                    placeholder={`Nama Mapel ${i + 1}`}
+                                />
+                            </div>
+                        ))}
+                    </div>
+                    
+                    <div className="flex gap-3 mt-8">
+                        <button onClick={() => setIsEditingMapel(false)} className="flex-1 bg-gray-100 text-gray-700 py-3 rounded-xl font-bold hover:bg-gray-200 transition-colors">Batal</button>
+                        <button onClick={() => {
+                            setMapelConfig({ ...mapelConfig, [activeKey]: tempMapel });
+                            setIsEditingMapel(false);
+                        }} className="flex-1 bg-blue-600 text-white py-3 rounded-xl font-bold hover:bg-blue-700 transition-colors shadow-md">Simpan Perubahan</button>
+                    </div>
+                </div>
+            </div>
+          )}
+
+        </div>
+      </div>
+    );
+  };
+
+  const PustakaView = () => {
+    const [searchQuery, setSearchQuery] = useState('');
+    const [activeKategori, setActiveKategori] = useState('Semua');
+    const [readingBook, setReadingBook] = useState(null);
+
+    // Logika Filter Berbasis Pencarian dan Kategori
+    const filteredBuku = pustakaList.filter(buku => {
+      const matchKategori = activeKategori === 'Semua' || buku.kategori === activeKategori;
+      const matchPencarian = buku.judul.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                             buku.penulis.toLowerCase().includes(searchQuery.toLowerCase());
+      return matchKategori && matchPencarian;
+    });
+
+    // Menentukan Pesan AI Pustakawan
+    let aiMessage = "Hai! Saya AI Pustakawan. Ketik judul atau topik (misal: 'MYOB' atau 'Pajak'), saya akan langsung menemukannya.";
+    if (searchQuery.length > 0) {
+      if (filteredBuku.length > 0) {
+        aiMessage = `Menemukan ${filteredBuku.length} buku yang relevan dengan "${searchQuery}".`;
+      } else {
+        aiMessage = `Maaf, saya tidak menemukan buku terkait "${searchQuery}". Coba kata kunci lain.`;
+      }
+    } else if (activeKategori !== 'Semua') {
+      aiMessage = `Menampilkan koleksi buku untuk kategori: ${activeKategori}.`;
+    }
+
+    return (
+      <div className="bg-gray-50 min-h-screen py-12 animate-fadeIn">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          
+          {/* Header Pustaka dengan AI Search */}
+          <div className="bg-white rounded-3xl p-8 shadow-sm border border-gray-100 mb-10 overflow-hidden relative">
+            <div className="absolute top-0 right-0 w-64 h-64 bg-blue-50 rounded-full blur-3xl opacity-50 -mr-20 -mt-20"></div>
+            <div className="absolute bottom-0 left-0 w-64 h-64 bg-purple-50 rounded-full blur-3xl opacity-50 -ml-20 -mb-20"></div>
+            
+            <div className="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-8">
+              <div className="w-full md:w-1/2">
+                <h1 className="text-3xl font-extrabold text-gray-900 flex items-center gap-3 mb-3">
+                  <BookOpen className="text-blue-600 w-8 h-8" /> Pustaka Digital
+                </h1>
+                <p className="text-gray-600 text-lg">Akses literatur Akuntansi SMK, Pelajaran, Teknologi, serta Fiksi/Non-Fiksi dalam satu klik.</p>
+              </div>
+              
+              {/* Smart AI Search Bar */}
+              <div className="w-full md:w-1/2">
+                <div className="relative group">
+                  <div className="absolute -inset-1 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full blur opacity-25 group-hover:opacity-50 transition duration-500"></div>
+                  <div className="relative">
+                    <input 
+                      type="text" 
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Tanya AI: Cari buku MYOB, Pajak..." 
+                      className="w-full pl-12 pr-4 py-4 rounded-full border-none shadow-md focus:ring-2 focus:ring-blue-500 outline-none transition-all text-gray-700 font-medium" 
+                    />
+                    <Sparkles className={`w-5 h-5 absolute left-4 top-4 transition-colors duration-300 ${searchQuery ? 'text-blue-600 animate-pulse' : 'text-gray-400'}`} />
+                  </div>
+                </div>
+                
+                {/* AI Status Message */}
+                <div className="mt-3 ml-2 flex items-start gap-2">
+                  <div className="mt-0.5">
+                    <div className="w-2 h-2 rounded-full bg-blue-500 animate-pulse"></div>
+                  </div>
+                  <p className="text-sm text-blue-700 font-medium italic">{aiMessage}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Categories Filter */}
+          <div className="flex gap-3 overflow-x-auto pb-4 mb-8 custom-scrollbar">
+            {['Semua', 'Pelajaran', 'Teknologi', 'Fiksi', 'Non-Fiksi'].map(kat => (
+              <button 
+                key={kat}
+                onClick={() => setActiveKategori(kat)}
+                className={`px-5 py-2.5 rounded-full font-bold whitespace-nowrap shadow-sm transition-all ${
+                  activeKategori === kat 
+                    ? 'bg-blue-600 text-white shadow-md' 
+                    : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'
+                }`}
+              >
+                {kat === 'Semua' ? 'Semua Buku' : `Buku ${kat}`}
+              </button>
+            ))}
+          </div>
+
+          {/* Grid Buku */}
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            {filteredBuku.map((buku) => (
+              <div key={buku.id} className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-xl transition-all group flex flex-col transform hover:-translate-y-1">
+                <div className={`h-56 ${buku.cover} relative flex items-center justify-center p-5`}>
+                  {/* Efek Garis Buku Klasik */}
+                  <div className="absolute left-4 top-0 bottom-0 w-1 bg-black/10"></div>
+                  
+                  {/* Simulated Book Cover Details */}
+                  <div className="w-full h-full bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg p-4 flex flex-col justify-between shadow-inner">
+                     <span className="text-white text-xs font-black uppercase tracking-widest opacity-90">{buku.kategori}</span>
+                     <h3 className="text-white font-extrabold text-center leading-snug drop-shadow-lg text-lg line-clamp-3">{buku.judul}</h3>
+                     <div className="w-10 h-10 bg-white rounded-full mx-auto flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all transform scale-50 group-hover:scale-100 shadow-md">
+                       <BookOpen className="w-5 h-5 text-blue-800" />
+                     </div>
+                  </div>
+                </div>
+                <div className="p-5 flex-grow flex flex-col justify-between">
+                  <div>
+                    <h3 className="font-bold text-gray-900 leading-tight mb-2 line-clamp-2" title={buku.judul}>{buku.judul}</h3>
+                    <p className="text-sm text-gray-500 mb-4 font-medium"><span className="text-gray-400">Oleh:</span> {buku.penulis}</p>
+                  </div>
+                  <div className="flex gap-2 mt-auto">
+                    <button onClick={() => setReadingBook(buku)} className="flex-1 bg-blue-50 text-blue-700 py-2.5 rounded-xl text-sm font-bold hover:bg-blue-600 hover:text-white transition-colors">BACA</button>
+                    <button className="flex-none bg-gray-50 text-gray-600 w-12 rounded-xl flex justify-center items-center hover:bg-gray-200 border border-gray-200 transition-colors">
+                      <Download className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+          
+          {/* Empty State Jika Filter/Search Kosong */}
+          {filteredBuku.length === 0 && (
+            <div className="text-center py-20 bg-white rounded-3xl border border-gray-100 shadow-sm mt-8">
+              <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Search className="w-8 h-8 text-gray-400" />
+              </div>
+              <h3 className="text-xl font-bold text-gray-800 mb-2">Buku Tidak Ditemukan</h3>
+              <p className="text-gray-500">Coba gunakan kata kunci lain atau ubah kategori pencarian Anda.</p>
+              <button 
+                onClick={() => {setSearchQuery(''); setActiveKategori('Semua');}} 
+                className="mt-6 text-blue-600 font-bold hover:underline"
+              >
+                Reset Pencarian
+              </button>
+            </div>
+          )}
+
+          {/* MODAL BACA BUKU (READER MODE) */}
+          {readingBook && (
+            <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4 sm:p-6 animate-fadeIn" onClick={() => setReadingBook(null)}>
+              <div className="bg-white w-full max-w-5xl h-[85vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden" onClick={(e) => e.stopPropagation()}>
+                {/* Header Reader */}
+                <div className="bg-blue-900 text-white px-6 py-4 flex justify-between items-center shadow-md z-10">
+                  <div className="flex items-center gap-3">
+                    <BookOpen className="w-6 h-6 text-blue-300" />
+                    <h3 className="font-bold text-lg md:text-xl line-clamp-1">{readingBook.judul}</h3>
+                  </div>
+                  <button onClick={() => setReadingBook(null)} className="text-blue-300 hover:text-white bg-blue-800 hover:bg-blue-700 p-2 rounded-full transition-colors">
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+                
+                {/* Konten Buku (Simulasi Tampilan Baca) */}
+                <div className="flex-grow p-6 md:p-12 overflow-y-auto bg-gray-100 flex flex-col items-center">
+                  <div className={`w-48 h-64 ${readingBook.cover} rounded-xl shadow-xl mb-8 flex flex-col items-center justify-center p-6 border border-white/20 transform rotate-1`}>
+                      <span className="text-white text-xs font-black uppercase tracking-widest opacity-80 mb-2">{readingBook.kategori}</span>
+                      <h2 className="text-white font-bold text-center drop-shadow-md text-lg">{readingBook.judul}</h2>
+                  </div>
+                  
+                  <div className="w-full max-w-3xl bg-white p-8 md:p-12 rounded-2xl shadow-sm border border-gray-200 text-gray-700 leading-loose space-y-6">
+                    <div className="border-b-2 border-blue-100 pb-6 mb-8 text-center">
+                       <h1 className="text-3xl font-extrabold text-blue-900 mb-2">PENGANTAR BACAAN</h1>
+                       <p className="text-gray-500 font-medium">Oleh: {readingBook.penulis}</p>
+                    </div>
+                    <p className="text-lg">Selamat datang di pratinjau buku <strong>{readingBook.judul}</strong>.</p>
+                    <p>Saat ini Anda sedang melihat tampilan <em>Reader Mode</em>. Jika file PDF asli atau buku elektronik (e-Pub) sudah diunggah oleh admin ke dalam server, halaman ini akan otomatis menampilkan isi halamannya secara penuh yang dapat digeser (scroll) atau dibalik.</p>
+                    <div className="bg-blue-50 p-6 rounded-xl border border-blue-100 mt-8">
+                      <h4 className="font-bold text-blue-800 mb-2 flex items-center"><Shield className="w-5 h-5 mr-2"/> Informasi Sistem</h4>
+                      <p className="text-sm text-blue-700">Untuk menerapkan pembacaan penuh nantinya, aplikasi ini telah siap disisipkan penampil file PDF / Tautan iFrame yang bersumber dari Google Drive sekolah Anda.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+        </div>
+      </div>
+    );
+  };
+
+  const ProfilView = () => (
+    <div className="bg-white min-h-screen py-12 animate-fadeIn">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h1 className="text-3xl font-extrabold text-gray-900 mb-8 border-b-4 border-blue-600 inline-block pb-2">Profil & Identitas Sekolah</h1>
+        
+        <div className="bg-blue-50 rounded-2xl p-8 mb-10 border border-blue-100">
+           <h2 className="text-2xl font-bold text-blue-900 mb-4 text-center">VISI</h2>
+           <p className="text-xl text-center text-blue-800 font-medium italic mb-2">
+             "Terwujudnya peserta didik yang <span className="font-extrabold text-blue-900">CERDAS, KREATIF, BERPRESTASI</span>"
+           </p>
+           <p className="text-center text-gray-700 font-semibold mb-8">(Beriman Bertaqwa, Cerdas, Kreatif, dan Berprestasi)</p>
+           
+           <h2 className="text-2xl font-bold text-blue-900 mb-4 text-center">MISI</h2>
+           <ul className="list-disc pl-6 space-y-2 text-gray-700 max-w-2xl mx-auto">
+             <li>Menanamkan nilai-nilai keimanan dan ketaqwaan melalui pengamalan ajaran agama.</li>
+             <li>Mengembangkan karakter peserta didik yang berbudi pekerti luhur, toleran, dan mandiri.</li>
+             <li>Meningkatkan kualitas pembelajaran melalui penerapan Sekolah Digital dan Literasi.</li>
+             <li>Menciptakan lingkungan Sekolah Ramah Anak yang aman dan inklusif.</li>
+           </ul>
+        </div>
+
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+          <div className="bg-gray-50 px-6 py-4 border-b border-gray-200">
+             <h3 className="text-lg font-bold text-gray-800">Identitas Satuan Pendidikan</h3>
+          </div>
+          <div className="p-6">
+            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-6">
+              <div>
+                <dt className="text-sm font-medium text-gray-500">Nama Sekolah</dt>
+                <dd className="mt-1 text-sm text-gray-900 font-semibold">SD NEGERI 2 KEKERI</dd>
+              </div>
+              <div>
+                <dt className="text-sm font-medium text-gray-500">NPSN</dt>
+                <dd className="mt-1 text-sm text-gray-900 font-semibold">50200261</dd>
+              </div>
+              <div>
+                <dt className="text-sm font-medium text-gray-500">Status Sekolah</dt>
+                <dd className="mt-1 text-sm text-gray-900 font-semibold flex items-center">
+                    <span className="w-2 h-2 bg-green-500 rounded-full mr-2"></span> Negeri
+                </dd>
+              </div>
+              <div>
+                <dt className="text-sm font-medium text-gray-500">Kementerian Pembina</dt>
+                <dd className="mt-1 text-sm text-gray-900 font-semibold">Kementerian Pendidikan Dasar dan Menengah</dd>
+              </div>
+              <div className="sm:col-span-2">
+                <dt className="text-sm font-medium text-gray-500">Alamat Lengkap</dt>
+                <dd className="mt-1 text-sm text-gray-900">Kekeri, Kec. Gunung Sari, Kab. Lombok Barat, Prov. Nusa Tenggara Barat</dd>
+              </div>
+              <div>
+                <dt className="text-sm font-medium text-gray-500">Email</dt>
+                <dd className="mt-1 text-sm text-blue-600 font-semibold">sdnduakekeri@gmail.com</dd>
+              </div>
+              <div>
+                <dt className="text-sm font-medium text-gray-500">Layanan Telepon</dt>
+                <dd className="mt-1 text-sm text-gray-900 font-semibold">+6287701547441</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  );
+
+  const DaftarView = () => {
+    const [formData, setFormData] = useState({ nama: '', nisn: '', nohp: '', asalSekolah: '' });
+    const [status, setStatus] = useState('idle'); // idle, loading, success, error
+
+    const handleChange = (e) => {
+      setFormData({ ...formData, [e.target.name]: e.target.value });
+    };
+
+    const handleSubmit = async (e) => {
+      e.preventDefault();
+      setStatus('loading');
+
+      const URL_GAS = "https://script.google.com/macros/s/AKfycbw3WkedImGYTmupAavOZKvk3h7aDT66vbNOFdLvP5W0ts7zGJKNZe9Z4A9Uq4bNqYMw/exec";
+
+      try {
+        await fetch(URL_GAS, {
+          method: 'POST',
+          mode: 'no-cors', 
+          headers: {
+             "Content-Type": "text/plain;charset=utf-8",
+          },
+          body: JSON.stringify(formData),
+        });
+        
+        setStatus('success');
+        setFormData({ nama: '', nisn: '', nohp: '', asalSekolah: '' }); 
+        
+      } catch (error) {
+        setStatus('error');
+        console.error("Fetch Error:", error);
+      }
+    };
+
+    return (
+      <div className="bg-gray-50 min-h-screen py-12 animate-fadeIn">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
+            
+            <div className="bg-blue-800 text-white p-8 text-center">
+              <h1 className="text-3xl font-extrabold mb-2">Formulir Pendaftaran Siswa</h1>
+              <p className="text-blue-200">Tahun Ajaran 2026/2027</p>
+            </div>
+
+            <div className="p-8">
+              {status === 'success' ? (
+                <div className="text-center py-10 animate-fadeIn">
+                  <CheckCircle className="w-20 h-20 text-green-500 mx-auto mb-4" />
+                  <h2 className="text-2xl font-bold text-gray-900 mb-2">Pendaftaran Berhasil!</h2>
+                  <p className="text-gray-600 mb-6">Data Anda telah berhasil dicatat ke dalam sistem (Google Spreadsheet) kami. Silakan tunggu informasi selanjutnya.</p>
+                  <button onClick={() => setStatus('idle')} className="bg-blue-600 text-white px-6 py-2 rounded-lg font-semibold hover:bg-blue-700 transition-colors">
+                    Daftar Lagi
+                  </button>
+                </div>
+              ) : (
+                <form onSubmit={handleSubmit} className="space-y-6">
+                  
+                  {status === 'error' && (
+                     <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
+                       Terjadi kesalahan saat mengirim data. Pastikan URL Google Apps Script sudah benar.
+                     </div>
+                  )}
+
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-1">Nama Lengkap Siswa</label>
+                    <input 
+                      type="text" name="nama" value={formData.nama} onChange={handleChange} required
+                      className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
+                      placeholder="Masukkan nama lengkap sesuai akta"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-700 mb-1">NISN (opsional)</label>
+                      <input 
+                        type="text" name="nisn" value={formData.nisn} onChange={handleChange}
+                        className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
+                        placeholder="Masukkan 10 digit NISN"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-700 mb-1">Nomor HP/WA Orang Tua</label>
+                      <input 
+                        type="tel" name="nohp" value={formData.nohp} onChange={handleChange} required
+                        className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
+                        placeholder="Contoh: 081234567890"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-1">Asal Sekolah (TK/PAUD)</label>
+                    <input 
+                      type="text" name="asalSekolah" value={formData.asalSekolah} onChange={handleChange} required
+                      className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
+                      placeholder="Masukkan nama sekolah asal"
+                    />
+                  </div>
+
+                  <div className="pt-4 border-t border-gray-100">
+                    <button 
+                      type="submit" 
+                      disabled={status === 'loading'}
+                      className={`w-full text-white py-4 rounded-lg font-bold text-lg shadow-md transition-all flex items-center justify-center
+                        ${status === 'loading' ? 'bg-blue-400 cursor-not-allowed' : 'bg-blue-700 hover:bg-blue-800 hover:shadow-lg'}`}
+                    >
+                      {status === 'loading' ? (
+                         <><Loader2 className="w-5 h-5 mr-2 animate-spin" /> Sedang Mengirim...</>
+                      ) : 'Kirim Formulir Pendaftaran'}
+                    </button>
+                  </div>
+                </form>
+              )}
+            </div>
+            
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  const EKasusView = () => (
+    <div className="bg-gray-50 min-h-screen py-12 animate-fadeIn">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="bg-white rounded-2xl p-8 shadow-sm border border-gray-100 mb-8 flex flex-col md:flex-row justify-between items-center gap-6 border-l-4 border-l-red-500">
+          <div>
+            <h1 className="text-3xl font-extrabold text-gray-900 flex items-center gap-3">
+              <AlertCircle className="text-red-500 w-8 h-8" /> e-Kasus (Tracing Siswa)
+            </h1>
+            <p className="text-gray-600 mt-2 text-lg">Data rekam jejak pelanggaran siswa selama satu semester untuk keperluan rapat evaluasi dan kenaikan kelas.</p>
+          </div>
+          <div className="relative w-full md:w-72">
+            <input type="text" placeholder="Cari nama atau kelas..." className="w-full pl-10 pr-4 py-3 rounded-full border border-gray-300 focus:ring-2 focus:ring-red-500 focus:border-red-500 outline-none transition-all" />
+            <Search className="w-5 h-5 text-gray-400 absolute left-3.5 top-3.5" />
+          </div>
+        </div>
+
+        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="bg-gray-100 text-gray-700 text-sm uppercase tracking-wide border-b border-gray-200">
+                  <th className="py-4 px-6 font-bold whitespace-nowrap">No</th>
+                  <th className="py-4 px-6 font-bold whitespace-nowrap">Nama Siswa</th>
+                  <th className="py-4 px-6 font-bold whitespace-nowrap">Kelas</th>
+                  <th className="py-4 px-6 font-bold whitespace-nowrap">Tanggal Kejadian</th>
+                  <th className="py-4 px-6 font-bold whitespace-nowrap">Bentuk Pelanggaran</th>
+                  <th className="py-4 px-6 font-bold text-center whitespace-nowrap">Poin</th>
+                  <th className="py-4 px-6 font-bold whitespace-nowrap">Status</th>
+                </tr>
+              </thead>
+              <tbody className="text-gray-600 divide-y divide-gray-100">
+                {dataKasus.map((item, idx) => (
+                  <tr key={item.id} className="hover:bg-red-50/50 transition-colors">
+                    <td className="py-4 px-6">{idx + 1}</td>
+                    <td className="py-4 px-6 font-semibold text-gray-900">{item.nama}</td>
+                    <td className="py-4 px-6">{item.kelas}</td>
+                    <td className="py-4 px-6">{item.tanggal}</td>
+                    <td className="py-4 px-6">{item.pelanggaran}</td>
+                    <td className="py-4 px-6 text-center text-red-600 font-bold">{item.poin}</td>
+                    <td className="py-4 px-6">
+                      <span className={`px-3 py-1 rounded-full text-xs font-bold border ${item.status.includes('Selesai') ? 'bg-green-100 text-green-700 border-green-200' : 'bg-orange-100 text-orange-700 border-orange-200'}`}>
+                        {item.status}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  const EPKLView = () => {
+    const [filterKelas, setFilterKelas] = useState('Semua');
+
+    const filteredData = filterKelas === 'Semua' 
+      ? dataPKL 
+      : dataPKL.filter(item => item.kelas === filterKelas);
+
+    return (
+      <div className="bg-gray-50 min-h-screen py-12 animate-fadeIn">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="bg-white rounded-2xl p-8 shadow-sm border border-gray-100 mb-8 flex flex-col md:flex-row justify-between items-center gap-6 border-l-4 border-l-green-500">
+            <div>
+              <h1 className="text-3xl font-extrabold text-gray-900 flex items-center gap-3">
+                <Briefcase className="text-green-500 w-8 h-8" /> e-PKL & Pemetaan Siswa
+              </h1>
+              <p className="text-gray-600 mt-2 text-lg">Sistem informasi pemetaan status siswa (PKL atau Belajar di Sekolah) berdasarkan kelas.</p>
+            </div>
+            
+            <div className="flex flex-col sm:flex-row gap-4 w-full md:w-auto">
+              {/* Dropdown Filter Kelas */}
+              <select 
+                value={filterKelas}
+                onChange={(e) => setFilterKelas(e.target.value)}
+                className="px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-all bg-white font-medium text-gray-700"
+              >
+                <option value="Semua">Tampilkan Semua Kelas</option>
+                {daftarKelas.map(k => (
+                  <option key={k} value={k}>Kelas {k}</option>
+                ))}
+              </select>
+
+              {/* Pencarian Nama */}
+              <div className="relative w-full md:w-64">
+                <input type="text" placeholder="Cari nama siswa..." className="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-all" />
+                <Search className="w-5 h-5 text-gray-400 absolute left-3.5 top-3.5" />
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="bg-gray-100 text-gray-700 text-sm uppercase tracking-wide border-b border-gray-200">
+                    <th className="py-4 px-6 font-bold whitespace-nowrap">No</th>
+                    <th className="py-4 px-6 font-bold whitespace-nowrap">Nama Siswa</th>
+                    <th className="py-4 px-6 font-bold whitespace-nowrap">Kelas</th>
+                    <th className="py-4 px-6 font-bold whitespace-nowrap">Status Belajar</th>
+                    <th className="py-4 px-6 font-bold whitespace-nowrap">Tempat PKL</th>
+                    <th className="py-4 px-6 font-bold whitespace-nowrap">Guru Pembimbing</th>
+                  </tr>
+                </thead>
+                <tbody className="text-gray-600 divide-y divide-gray-100">
+                  {filteredData.map((item, idx) => (
+                    <tr key={item.id} className="hover:bg-green-50/50 transition-colors">
+                      <td className="py-4 px-6">{idx + 1}</td>
+                      <td className="py-4 px-6 font-semibold text-gray-900">{item.nama}</td>
+                      <td className="py-4 px-6 font-medium text-gray-700">{item.kelas}</td>
+                      <td className="py-4 px-6">
+                        <span className={`px-3 py-1 rounded-full text-xs font-bold border ${
+                          item.statusBelajar === 'PKL' 
+                            ? 'bg-blue-100 text-blue-700 border-blue-200' 
+                            : 'bg-green-100 text-green-700 border-green-200'
+                        }`}>
+                          {item.statusBelajar}
+                        </span>
+                      </td>
+                      <td className="py-4 px-6">{item.tempat}</td>
+                      <td className="py-4 px-6">{item.pembimbing}</td>
+                    </tr>
+                  ))}
+                  {filteredData.length === 0 && (
+                    <tr>
+                      <td colSpan="6" className="py-8 text-center text-gray-500">
+                        Tidak ada data siswa untuk kelas ini.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  const EPresensiView = () => {
+    const [loginData, setLoginData] = useState({ username: '', password: '' });
+    const [loginError, setLoginError] = useState('');
+    const [formAbsen, setFormAbsen] = useState({ status: 'Hadir', kegiatan: '' });
+    const [submitSuccess, setSubmitSuccess] = useState(false);
+
+    // Fungsi Login
+    const handleLogin = (e) => {
+      e.preventDefault();
+      const user = usersDB.find(u => u.username === loginData.username && u.password === loginData.password);
+      if (user) {
+        setUserAuth(user);
+        setLoginError('');
+      } else {
+        setLoginError('Username atau Password salah!');
+      }
+    };
+
+    // Fungsi Kirim Absen (Hanya Siswa)
+    const handleAbsen = (e) => {
+      e.preventDefault();
+      const newAbsen = {
+        id: dataAbsensi.length + 1,
+        nama: userAuth.nama,
+        kelas: userAuth.kelas,
+        tanggal: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }),
+        waktu: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+        status: formAbsen.status,
+        kegiatan: formAbsen.kegiatan,
+        pembimbing: userAuth.pembimbing
+      };
+      setDataAbsensi([newAbsen, ...dataAbsensi]);
+      setSubmitSuccess(true);
+      setTimeout(() => setSubmitSuccess(false), 3000);
+      setFormAbsen({ status: 'Hadir', kegiatan: '' }); // reset form
+    };
+
+    const filteredAbsensi = userAuth?.role === 'pembimbing' 
+      ? dataAbsensi.filter(a => a.pembimbing === userAuth.nama)
+      : dataAbsensi;
+
+    if (!userAuth) {
+      return (
+        <div className="bg-gray-50 min-h-screen py-16 flex items-center justify-center px-4 animate-fadeIn">
+          <div className="max-w-md w-full bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-100">
+            <div className="bg-orange-500 text-white p-6 text-center">
+              <Calendar className="w-12 h-12 mx-auto mb-3 text-orange-100" />
+              <h2 className="text-2xl font-bold">Login e-Presensi</h2>
+              <p className="text-orange-100 text-sm mt-1">Khusus Siswa PKL, Pembimbing, dan Admin</p>
+            </div>
+            <div className="p-8">
+              {loginError && <div className="bg-red-50 text-red-600 p-3 rounded-lg text-sm mb-4 border border-red-100 text-center">{loginError}</div>}
+              <form onSubmit={handleLogin} className="space-y-5">
+                <div>
+                  <label className="block text-sm font-semibold text-gray-700 mb-1">Username</label>
+                  <input 
+                    type="text" value={loginData.username} onChange={(e) => setLoginData({...loginData, username: e.target.value})}
+                    className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-orange-500 outline-none" placeholder="Masukkan username" required
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-semibold text-gray-700 mb-1">Password</label>
+                  <input 
+                    type="password" value={loginData.password} onChange={(e) => setLoginData({...loginData, password: e.target.value})}
+                    className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-orange-500 outline-none" placeholder="Masukkan password" required
+                  />
+                </div>
+                <button type="submit" className="w-full bg-orange-500 text-white py-3 rounded-lg font-bold hover:bg-orange-600 transition-colors">Masuk</button>
+              </form>
+              
+              <div className="mt-8 bg-gray-50 p-4 rounded-lg border border-gray-200 text-xs text-gray-600">
+                <p className="font-bold mb-2">Bocoran Akun Demo (Password semua: 123)</p>
+                <ul className="list-disc pl-4 space-y-1">
+                  <li><strong>Siswa PKL:</strong> siti / rizky</li>
+                  <li><strong>Pembimbing:</strong> ratna / herman</li>
+                  <li><strong>Admin Penuh:</strong> admin</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    if (userAuth.role === 'siswa') {
+      return (
+        <div className="bg-gray-50 min-h-screen py-12 animate-fadeIn">
+          <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-6 flex justify-between items-center">
+              <div>
+                <h1 className="text-2xl font-bold text-gray-900">Halo, {userAuth.nama}!</h1>
+                <p className="text-gray-500 text-sm">Tempat PKL: <span className="font-semibold text-blue-600">{userAuth.tempat}</span></p>
+              </div>
+              <button onClick={() => setUserAuth(null)} className="flex items-center text-red-500 hover:text-red-700 font-semibold text-sm bg-red-50 px-4 py-2 rounded-lg transition-colors">
+                <LogOut className="w-4 h-4 mr-2" /> Keluar
+              </button>
+            </div>
+
+            <div className="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+              <div className="bg-orange-500 text-white p-6">
+                <h2 className="text-xl font-bold flex items-center"><Camera className="w-6 h-6 mr-2" /> Form Presensi Harian</h2>
+                <p className="text-orange-100 text-sm mt-1">Isi daftar hadir Anda beserta laporan singkat hari ini.</p>
+              </div>
+              <div className="p-8">
+                {submitSuccess ? (
+                  <div className="text-center py-8 animate-fadeIn">
+                    <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-4" />
+                    <h3 className="text-xl font-bold text-gray-900 mb-2">Presensi Berhasil Terkirim!</h3>
+                    <p className="text-gray-500">Tetap semangat menjalani PKL hari ini.</p>
+                  </div>
+                ) : (
+                  <form onSubmit={handleAbsen} className="space-y-6">
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-700 mb-2">Status Kehadiran</label>
+                      <div className="flex gap-4">
+                        {['Hadir', 'Izin', 'Sakit'].map(st => (
+                          <label key={st} className="flex items-center cursor-pointer">
+                            <input 
+                              type="radio" name="status" value={st} checked={formAbsen.status === st} 
+                              onChange={(e) => setFormAbsen({...formAbsen, status: e.target.value})}
+                              className="w-4 h-4 text-orange-500 focus:ring-orange-500 border-gray-300"
+                            />
+                            <span className="ml-2 text-gray-700">{st}</span>
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-700 mb-2">Laporan Kegiatan Singkat (Opsional)</label>
+                      <textarea 
+                        rows="3" value={formAbsen.kegiatan} onChange={(e) => setFormAbsen({...formAbsen, kegiatan: e.target.value})}
+                        className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-orange-500 outline-none" 
+                        placeholder="Contoh: Menyusun laporan keuangan / Membantu input data..."
+                      ></textarea>
+                    </div>
+                    <button type="submit" className="w-full bg-orange-500 text-white py-4 rounded-lg font-bold text-lg shadow-md hover:bg-orange-600 transition-colors">
+                      Kirim Presensi Sekarang
+                    </button>
+                  </form>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <div className="bg-gray-50 min-h-screen py-12 animate-fadeIn">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="bg-white rounded-2xl p-6 md:p-8 shadow-sm border border-gray-100 mb-8 flex flex-col md:flex-row justify-between items-center gap-6 border-l-4 border-l-orange-500">
+            <div>
+              <h1 className="text-3xl font-extrabold text-gray-900 flex items-center gap-3">
+                <Calendar className="text-orange-500 w-8 h-8" /> Dashboard Presensi PKL
+              </h1>
+              <p className="text-gray-600 mt-2">
+                Selamat datang, <span className="font-bold text-blue-700">{userAuth.nama}</span> 
+                {userAuth.role === 'admin' ? ' (Akses Penuh)' : ' (Akses Guru Pembimbing)'}
+              </p>
+            </div>
+            <button onClick={() => setUserAuth(null)} className="flex items-center text-red-500 hover:text-red-700 font-semibold bg-red-50 px-5 py-2.5 rounded-xl transition-colors whitespace-nowrap">
+              <LogOut className="w-5 h-5 mr-2" /> Keluar Sistem
+            </button>
+          </div>
+
+          <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+            <div className="bg-gray-50 px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+              <h3 className="font-bold text-gray-800">Riwayat Presensi {userAuth.role === 'pembimbing' ? 'Siswa Bimbingan' : 'Seluruh Siswa'}</h3>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="bg-white text-gray-500 text-xs uppercase tracking-wider border-b border-gray-200">
+                    <th className="py-4 px-6 font-bold whitespace-nowrap">Tanggal & Waktu</th>
+                    <th className="py-4 px-6 font-bold whitespace-nowrap">Nama Siswa</th>
+                    <th className="py-4 px-6 font-bold whitespace-nowrap">Kelas</th>
+                    <th className="py-4 px-6 font-bold whitespace-nowrap">Status</th>
+                    <th className="py-4 px-6 font-bold">Laporan / Kegiatan</th>
+                    {userAuth.role === 'admin' && <th className="py-4 px-6 font-bold whitespace-nowrap">Pembimbing</th>}
+                  </tr>
+                </thead>
+                <tbody className="text-gray-700 divide-y divide-gray-100">
+                  {filteredAbsensi.map((item, idx) => (
+                    <tr key={idx} className="hover:bg-orange-50/30 transition-colors">
+                      <td className="py-4 px-6 whitespace-nowrap">
+                        <div className="font-semibold">{item.tanggal}</div>
+                        <div className="text-xs text-gray-500">{item.waktu} WITA</div>
+                      </td>
+                      <td className="py-4 px-6 font-bold text-gray-900">{item.nama}</td>
+                      <td className="py-4 px-6 text-sm">{item.kelas}</td>
+                      <td className="py-4 px-6">
+                        <span className={`px-3 py-1 rounded-full text-xs font-bold border ${
+                          item.status === 'Hadir' ? 'bg-green-100 text-green-700 border-green-200' : 
+                          item.status === 'Izin' ? 'bg-blue-100 text-blue-700 border-blue-200' : 
+                          'bg-red-100 text-red-700 border-red-200'
+                        }`}>
+                          {item.status}
+                        </span>
+                      </td>
+                      <td className="py-4 px-6 text-sm">{item.kegiatan || '-'}</td>
+                      {userAuth.role === 'admin' && <td className="py-4 px-6 text-sm text-gray-500">{item.pembimbing}</td>}
+                    </tr>
+                  ))}
+                  {filteredAbsensi.length === 0 && (
+                    <tr>
+                      <td colSpan="6" className="py-8 text-center text-gray-500 font-medium">Belum ada data presensi yang masuk.</td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  const EStatistikView = () => {
+    const [formEntri, setFormEntri] = useState({ nama: '', kelas: daftarKelas[0], bulan: 'Mei 2026', sakit: 0, izin: 0, alpa: 0 });
+    const [submitStatus, setSubmitStatus] = useState('');
+
+    const handleEntriData = (e) => {
+      e.preventDefault();
+      const newData = {
+        id: dataKehadiranSekolah.length + 1,
+        nama: formEntri.nama,
+        kelas: formEntri.kelas,
+        bulan: formEntri.bulan,
+        sakit: parseInt(formEntri.sakit) || 0,
+        izin: parseInt(formEntri.izin) || 0,
+        alpa: parseInt(formEntri.alpa) || 0
+      };
+      
+      setDataKehadiranSekolah([newData, ...dataKehadiranSekolah]);
+      setSubmitStatus('Data berhasil dientri dan otomatis dianalisis!');
+      setTimeout(() => setSubmitStatus(''), 3500);
+      setFormEntri({ nama: '', kelas: daftarKelas[0], bulan: formEntri.bulan, sakit: 0, izin: 0, alpa: 0 }); // reset form
+    };
+
+    const atRiskStudents = dataKehadiranSekolah.filter(item => (item.sakit + item.izin + item.alpa) >= 4);
+
+    return (
+      <div className="bg-gray-50 min-h-screen py-12 animate-fadeIn">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          
+          <div className="bg-white rounded-2xl p-8 shadow-sm border border-gray-100 mb-8 flex flex-col md:flex-row justify-between items-center gap-6 border-l-4 border-l-purple-500">
+            <div>
+              <h1 className="text-3xl font-extrabold text-gray-900 flex items-center gap-3">
+                <BarChart className="text-purple-500 w-8 h-8" /> e-Statistik (Analisis Kehadiran)
+              </h1>
+              <p className="text-gray-600 mt-2 text-lg">Sistem pemantauan otomatis tingkat ketidakhadiran siswa di sekolah (Sakit/Izin/Alpa).</p>
+            </div>
+            
+            {userAuth?.role !== 'admin' && (
+              <button onClick={() => setActiveTab('epresensi')} className="bg-purple-50 text-purple-700 px-5 py-3 rounded-xl font-bold border border-purple-200 hover:bg-purple-100 transition-colors">
+                Login Admin untuk Entri Data
+              </button>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            {userAuth?.role === 'admin' && (
+              <div className="lg:col-span-1">
+                <div className="bg-white rounded-2xl shadow-sm border border-purple-100 overflow-hidden">
+                  <div className="bg-purple-600 text-white p-5">
+                    <h3 className="font-bold text-lg">Form Entri Rekapitulasi</h3>
+                    <p className="text-purple-200 text-sm">Khusus Admin Kesiswaan</p>
+                  </div>
+                  
+                  <div className="p-6">
+                    {submitStatus && (
+                      <div className="mb-4 bg-green-50 text-green-700 p-3 rounded-lg text-sm border border-green-200 flex items-center">
+                        <CheckCircle className="w-4 h-4 mr-2 flex-shrink-0" /> {submitStatus}
+                      </div>
+                    )}
+                    
+                    <form onSubmit={handleEntriData} className="space-y-4">
+                      <div>
+                        <label className="block text-sm font-semibold text-gray-700 mb-1">Nama Siswa</label>
+                        <input type="text" required value={formEntri.nama} onChange={(e) => setFormEntri({...formEntri, nama: e.target.value})} className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-purple-500 outline-none text-sm" placeholder="Masukkan nama..." />
+                      </div>
+                      
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <label className="block text-sm font-semibold text-gray-700 mb-1">Kelas</label>
+                          <select value={formEntri.kelas} onChange={(e) => setFormEntri({...formEntri, kelas: e.target.value})} className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-purple-500 outline-none text-sm">
+                            {daftarKelas.map(k => <option key={k} value={k}>{k}</option>)}
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-sm font-semibold text-gray-700 mb-1">Bulan</label>
+                          <input type="text" required value={formEntri.bulan} onChange={(e) => setFormEntri({...formEntri, bulan: e.target.value})} className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-purple-500 outline-none text-sm" placeholder="Cth: Mei 2026" />
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-3 pt-2">
+                        <div>
+                          <label className="block text-xs font-bold text-gray-500 mb-1">Sakit</label>
+                          <input type="number" min="0" value={formEntri.sakit} onChange={(e) => setFormEntri({...formEntri, sakit: e.target.value})} className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-purple-500 outline-none text-center" />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-gray-500 mb-1">Izin</label>
+                          <input type="number" min="0" value={formEntri.izin} onChange={(e) => setFormEntri({...formEntri, izin: e.target.value})} className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-purple-500 outline-none text-center" />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-gray-500 mb-1">Alpa</label>
+                          <input type="number" min="0" value={formEntri.alpa} onChange={(e) => setFormEntri({...formEntri, alpa: e.target.value})} className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-purple-500 outline-none text-center" />
+                        </div>
+                      </div>
+
+                      <button type="submit" className="w-full mt-4 bg-purple-600 text-white py-3 rounded-lg font-bold hover:bg-purple-700 transition-colors">
+                        Simpan & Analisis
+                      </button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <div className={`bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden ${userAuth?.role === 'admin' ? 'lg:col-span-2' : 'lg:col-span-3'}`}>
+              
+              <div className="bg-red-50 px-6 py-5 border-b border-red-100">
+                <h3 className="font-bold text-red-800 text-lg flex items-center">
+                  <AlertCircle className="w-5 h-5 mr-2" /> Statistik Siswa dengan Ketidakhadiran &ge; 4 Kali / Bulan
+                </h3>
+                <p className="text-red-600 text-sm mt-1">
+                  Daftar di bawah ini dihasilkan secara otomatis dari data rekap absensi harian yang dientri oleh kesiswaan.
+                </p>
+              </div>
+              
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider border-b border-gray-200">
+                      <th className="py-4 px-6 font-bold whitespace-nowrap">Nama Siswa</th>
+                      <th className="py-4 px-6 font-bold whitespace-nowrap">Kelas</th>
+                      <th className="py-4 px-6 font-bold whitespace-nowrap">Bulan</th>
+                      <th className="py-4 px-6 font-bold text-center">Sakit</th>
+                      <th className="py-4 px-6 font-bold text-center">Izin</th>
+                      <th className="py-4 px-6 font-bold text-center">Alpa</th>
+                      <th className="py-4 px-6 font-bold text-center whitespace-nowrap bg-red-50">Total Tidak Hadir</th>
+                    </tr>
+                  </thead>
+                  <tbody className="text-gray-700 divide-y divide-gray-100">
+                    {atRiskStudents.map((item, idx) => {
+                      const total = item.sakit + item.izin + item.alpa;
+                      return (
+                        <tr key={item.id} className="hover:bg-red-50/30 transition-colors">
+                          <td className="py-4 px-6 font-bold text-gray-900">{item.nama}</td>
+                          <td className="py-4 px-6 text-sm font-medium">{item.kelas}</td>
+                          <td className="py-4 px-6 text-sm text-gray-500">{item.bulan}</td>
+                          <td className="py-4 px-6 text-center">{item.sakit}</td>
+                          <td className="py-4 px-6 text-center">{item.izin}</td>
+                          <td className="py-4 px-6 text-center">{item.alpa}</td>
+                          <td className="py-4 px-6 text-center font-black text-red-600 bg-red-50/50 text-lg">
+                            {total}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                    {atRiskStudents.length === 0 && (
+                      <tr>
+                        <td colSpan="7" className="py-12 text-center text-gray-500">
+                          <CheckCircle className="w-12 h-12 text-green-300 mx-auto mb-3" />
+                          <p className="font-medium">Bagus! Tidak ada siswa dengan total ketidakhadiran mencapai 4 kali.</p>
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  // --- KOMPONEN BARU: E-GALERI ---
+  const EGaleriView = () => {
+    const [selectedImage, setSelectedImage] = useState(null);
+    const [formGaleri, setFormGaleri] = useState({ url: '', caption: '', kategori: 'Sekolah' });
+    const [submitStatus, setSubmitStatus] = useState(false);
+
+    const handleUpload = (e) => {
+      e.preventDefault();
+      const newPhoto = {
+        id: dataGaleri.length + 1,
+        ...formGaleri
+      };
+      setDataGaleri([newPhoto, ...dataGaleri]);
+      setSubmitStatus(true);
+      setTimeout(() => setSubmitStatus(false), 3000);
+      setFormGaleri({ url: '', caption: '', kategori: 'Sekolah' });
+    };
+
+    return (
+      <div className="bg-gray-50 min-h-screen py-12 animate-fadeIn relative">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          
+          <div className="bg-white rounded-2xl p-8 shadow-sm border border-gray-100 mb-8 flex flex-col md:flex-row justify-between items-center gap-6 border-l-4 border-l-blue-500">
+            <div>
+              <h1 className="text-3xl font-extrabold text-gray-900 flex items-center gap-3">
+                <ImageIcon className="text-blue-500 w-8 h-8" /> e-Galeri
+              </h1>
+              <p className="text-gray-600 mt-2 text-lg">Kumpulan dokumentasi foto-foto kegiatan belajar mengajar dan Praktik Kerja Lapangan.</p>
+            </div>
+            
+            {/* Tombol Login Admin jika ingin mengunggah foto */}
+            {userAuth?.role !== 'admin' && (
+               <button onClick={() => setActiveTab('epresensi')} className="bg-blue-50 text-blue-700 px-5 py-3 rounded-xl font-bold border border-blue-200 hover:bg-blue-100 transition-colors">
+                 Login Admin untuk Upload
+               </button>
+            )}
+          </div>
+
+          {/* Form Upload Khusus Admin */}
+          {userAuth?.role === 'admin' && (
+            <div className="bg-white rounded-2xl p-6 shadow-sm border border-blue-100 mb-8">
+              <h3 className="font-bold text-gray-800 mb-4 flex items-center"><Camera className="w-5 h-5 mr-2 text-blue-500"/> Form Tambah Foto Galeri (Admin)</h3>
+              
+              {submitStatus && (
+                 <div className="mb-4 bg-green-50 text-green-700 p-3 rounded-lg text-sm border border-green-200 flex items-center">
+                   <CheckCircle className="w-4 h-4 mr-2" /> Foto berhasil ditambahkan ke galeri!
+                 </div>
+              )}
+
+              <form onSubmit={handleUpload} className="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+                <div className="md:col-span-2">
+                  <label className="block text-sm font-semibold text-gray-700 mb-1">URL / Link Gambar</label>
+                  <input type="url" required value={formGaleri.url} onChange={(e) => setFormGaleri({...formGaleri, url: e.target.value})} className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-blue-500 outline-none text-sm" placeholder="https://..." />
+                </div>
+                <div>
+                  <label className="block text-sm font-semibold text-gray-700 mb-1">Judul / Caption</label>
+                  <input type="text" required value={formGaleri.caption} onChange={(e) => setFormGaleri({...formGaleri, caption: e.target.value})} className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:ring-2 focus:ring-blue-500 outline-none text-sm" placeholder="Keterangan foto..." />
+                </div>
+                <button type="submit" className="w-full bg-blue-600 text-white py-2.5 rounded-xl font-bold hover:bg-blue-700 transition-colors shadow-sm">
+                  Upload Foto
+                </button>
+              </form>
+            </div>
+          )}
+
+          {/* Grid Layout (Masonry-like) untuk Foto */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {dataGaleri.map(item => (
+               <div 
+                  key={item.id} 
+                  className="relative group cursor-pointer overflow-hidden rounded-2xl shadow-sm border border-gray-100 bg-white"
+                  onClick={() => setSelectedImage(item)}
+               >
+                  <div className="aspect-[4/3] overflow-hidden">
+                     <img 
+                       src={item.url} 
+                       alt={item.caption} 
+                       className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500 ease-out" 
+                       loading="lazy"
+                     />
+                  </div>
+                  {/* Overlay gradien dan teks saat di-hover */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-5">
+                     <div>
+                        <span className="text-blue-300 text-xs font-bold uppercase tracking-wider bg-blue-900/50 px-2 py-1 rounded-md backdrop-blur-sm mb-2 inline-block">
+                          {item.kategori}
+                        </span>
+                        <p className="text-white font-bold text-lg leading-snug">{item.caption}</p>
+                     </div>
+                  </div>
+               </div>
+            ))}
+          </div>
+        </div>
+
+        {/* LIGHTBOX MODAL (Saat Foto Diklik) */}
+        {selectedImage && (
+          <div 
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-4 animate-fadeIn"
+            onClick={() => setSelectedImage(null)}
+          >
+            <div className="relative max-w-5xl w-full flex justify-center items-center flex-col" onClick={(e) => e.stopPropagation()}>
+               <button 
+                 className="absolute -top-12 right-0 text-white hover:text-gray-300 transition-colors bg-white/10 p-2 rounded-full backdrop-blur-sm" 
+                 onClick={() => setSelectedImage(null)}
+               >
+                 <X className="w-6 h-6" />
+               </button>
+               <img 
+                 src={selectedImage.url} 
+                 alt={selectedImage.caption} 
+                 className="max-h-[80vh] max-w-full rounded-2xl object-contain shadow-2xl border border-white/10" 
+               />
+               <div className="mt-6 bg-black/60 backdrop-blur-md text-white px-8 py-3 rounded-full font-medium shadow-lg border border-white/10 text-center max-w-2xl">
+                  {selectedImage.caption}
+               </div>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  };
+
+
+  return (
+    <div className="min-h-screen bg-gray-50 font-sans text-gray-800 flex flex-col">
+      <TopBar />
+      <Navbar />
+      
+      {/* Main Content Area Routing */}
+      <main className="flex-grow">
+        {activeTab === 'home' && <HomeView />}
+        {activeTab === 'akademik' && <AkademikView />}
+        {activeTab === 'pustaka' && <PustakaView />}
+        {activeTab === 'profil' && <ProfilView />}
+        {activeTab === 'daftar' && <DaftarView />}
+        {activeTab === 'ekasus' && <EKasusView />}
+        {activeTab === 'epkl' && <EPKLView />}
+        {activeTab === 'epresensi' && <EPresensiView />}
+        {activeTab === 'estatistik' && <EStatistikView />}
+        {activeTab === 'egaleri' && <EGaleriView />}
+      </main>
+
+      <Footer />
+
+      <style dangerouslySetInnerHTML={{__html: `
+        @keyframes fadeIn {
+          from { opacity: 0; transform: translateY(10px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fadeIn {
+          animation: fadeIn 0.4s ease-out forwards;
+        }
+      `}} />
+    </div>
+  );
+};
+
+export default App;
